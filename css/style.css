@@ -54,19 +54,16 @@ body {
   min-height: 100vh;
   padding: 45px 18px;
 
-  font-family: var(--app-font, Georgia, serif);
+  font-family: Georgia, "Times New Roman", serif;
 
   background: var(--background);
   color: var(--text);
 
-  transition:
-    background 0.3s ease,
-    color 0.3s ease;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 button,
-input,
-select {
+input {
   font: inherit;
 }
 
@@ -265,40 +262,6 @@ button {
   background: var(--primary-hover);
 }
 
-.settings-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  margin-top: 14px;
-}
-
-.font-control {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.font-control label,
-.hint {
-  color: var(--muted);
-  font-family: Arial, sans-serif;
-  font-size: 11px;
-}
-
-#font-select {
-  padding: 6px 9px;
-
-  border: 1px solid var(--border);
-  border-radius: 6px;
-
-  background: var(--card);
-  color: var(--text);
-
-  font-size: 12px;
-  cursor: pointer;
-}
-
 
 /* ------------------------------
    ERROR MESSAGE
@@ -314,12 +277,283 @@ button {
 
 
 /* ------------------------------
-   EMPTY STATE
+   SECTION HEADINGS
 ------------------------------ */
 
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-heading .eyebrow {
+  margin-bottom: 8px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: normal;
+}
+
+
+/* ------------------------------
+   SEARCH HISTORY
+------------------------------ */
+
+.history-section {
+  margin-top: 30px;
+  padding: 22px 0 27px;
+
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.clear-button {
+  padding: 7px 11px;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background: transparent;
+  color: var(--muted);
+
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+
+  transition: 0.2s ease;
+}
+
+.clear-button:hover {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+
+  margin-top: 18px;
+}
+
+.history-word {
+  padding: 9px 15px;
+
+  border: 1px solid var(--border);
+  border-radius: 30px;
+
+  background: var(--background);
+  color: var(--text);
+
+  font-size: 14px;
+
+  transition: 0.2s ease;
+}
+
+.history-word:hover {
+  border-color: var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+
+  transform: translateY(-2px);
+}
+
+.history-empty {
+  color: var(--muted);
+
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+
+/* ------------------------------
+   WORD OF THE DAY
+------------------------------ */
+
+.daily-section {
+  margin-top: 35px;
+}
+
+.daily-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 13px;
+}
+
+.daily-heading .eyebrow {
+  margin: 0;
+}
+
+.daily-date {
+  color: var(--muted);
+
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+
+.daily-card {
+  padding: 25px 27px;
+
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--surface),
+      var(--card)
+    );
+}
+
+.daily-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.daily-tag {
+  color: var(--primary);
+
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.8px;
+}
+
+#daily-word {
+  margin: 22px 0 5px;
+
+  font-size: 36px;
+  font-weight: normal;
+  letter-spacing: -1px;
+}
+
+.daily-phonetic {
+  margin: 0;
+
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.daily-part {
+  margin: 14px 0 8px;
+
+  color: var(--primary);
+
+  font-size: 15px;
+  font-style: italic;
+}
+
+.daily-meaning {
+  margin: 0;
+
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.daily-example-box {
+  margin-top: 20px;
+  padding: 14px 16px;
+
+  border-left: 2px solid var(--primary);
+  background: var(--card);
+  border-radius: 0 8px 8px 0;
+}
+
+.example-label {
+  margin: 0 0 7px;
+
+  color: var(--primary);
+
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.daily-example {
+  margin: 0;
+
+  color: var(--muted);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.daily-search-button {
+  margin-top: 19px;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: var(--primary);
+
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.daily-search-button span {
+  margin-left: 5px;
+}
+
+.daily-search-button:hover {
+  color: var(--primary-hover);
+}
+
+
+/* ------------------------------
+   AUDIO BUTTON
+------------------------------ */
+
+.audio-button {
+  width: 45px;
+  height: 45px;
+
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: var(--surface);
+  color: var(--primary);
+
+  font-size: 17px;
+
+  transition: 0.2s ease;
+}
+
+.audio-button:hover:not(:disabled) {
+  background: var(--primary);
+  color: white;
+}
+
+.audio-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.audio-button.playing {
+  background: var(--primary);
+  color: white;
+}
+
+
+/* ------------------------------
+   SEARCH RESULT
+------------------------------ */
+
+.word-section {
+  margin-top: 40px;
+}
+
 .empty-state {
-  margin: 45px 0;
-  padding: 25px 10px;
+  padding: 30px 10px;
 
   text-align: center;
 }
@@ -341,15 +575,6 @@ button {
 
   font-family: Arial, sans-serif;
   font-size: 13px;
-}
-
-
-/* ------------------------------
-   WORD RESULT
------------------------------- */
-
-.word-section {
-  margin-top: 35px;
 }
 
 .word-header {
@@ -384,41 +609,8 @@ button {
 
 #phonetic {
   margin-top: 7px;
-
   color: var(--muted);
   font-size: 15px;
-}
-
-.audio-button {
-  width: 48px;
-  height: 48px;
-
-  flex-shrink: 0;
-
-  border: none;
-  border-radius: 50%;
-
-  background: var(--surface);
-  color: var(--primary);
-
-  font-size: 17px;
-
-  transition: 0.2s ease;
-}
-
-.audio-button:hover:not(:disabled) {
-  background: var(--primary);
-  color: white;
-}
-
-.audio-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.audio-button.playing {
-  background: var(--primary);
-  color: white;
 }
 
 
@@ -463,97 +655,11 @@ button {
 
 
 /* ------------------------------
-   SEARCH HISTORY
------------------------------- */
-
-.history-section {
-  margin-top: 45px;
-  padding-top: 25px;
-
-  border-top: 1px solid var(--border);
-}
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.section-heading .eyebrow {
-  margin-bottom: 8px;
-}
-
-.section-heading h2 {
-  margin: 0;
-  font-size: 23px;
-  font-weight: normal;
-}
-
-.clear-button {
-  padding: 7px 11px;
-
-  border: 1px solid var(--border);
-  border-radius: 7px;
-
-  background: transparent;
-  color: var(--muted);
-
-  font-family: Arial, sans-serif;
-  font-size: 11px;
-
-  transition: 0.2s ease;
-}
-
-.clear-button:hover {
-  border-color: var(--error);
-  color: var(--error);
-}
-
-.history-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-
-  margin-top: 20px;
-}
-
-.history-word {
-  padding: 9px 15px;
-
-  border: 1px solid var(--border);
-  border-radius: 30px;
-
-  background: var(--background);
-  color: var(--text);
-
-  font-size: 14px;
-
-  transition: 0.2s ease;
-}
-
-.history-word:hover {
-  border-color: var(--primary);
-  background: var(--surface);
-  color: var(--primary);
-
-  transform: translateY(-2px);
-}
-
-.history-empty {
-  color: var(--muted);
-
-  font-family: Arial, sans-serif;
-  font-size: 12px;
-}
-
-
-/* ------------------------------
    FOOTER
 ------------------------------ */
 
 .footer {
-  margin-top: 45px;
+  margin-top: 40px;
   padding-top: 20px;
 
   border-top: 1px solid var(--border);
@@ -605,16 +711,24 @@ button {
     padding: 11px 14px;
   }
 
-  .hint {
-    display: none;
-  }
-
   #word {
     font-size: 34px;
   }
 
+  #daily-word {
+    font-size: 30px;
+  }
+
+  .daily-card {
+    padding: 20px;
+  }
+
   .section-heading h2 {
     font-size: 20px;
+  }
+
+  .daily-date {
+    font-size: 10px;
   }
 
 }
