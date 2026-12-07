@@ -5,23 +5,52 @@
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: light;
+  --primary: #6c4ce3;
+  --primary-hover: #5638c7;
+  --background: #f4f4f8;
+  --card: #ffffff;
+  --text: #222222;
+  --muted: #777777;
+  --border: #cccccc;
+  --audio-background: #eee9ff;
+  --error: #d93025;
+}
+
+/* DARK THEME */
+body.dark-mode {
+  color-scheme: dark;
+  --primary: #a78bfa;
+  --primary-hover: #8b6be8;
+  --background: #171522;
+  --card: #242132;
+  --text: #f5f3ff;
+  --muted: #b4aec5;
+  --border: #49445a;
+  --audio-background: #39304f;
+  --error: #ff8585;
+}
+
 /* PAGE */
 body {
   font-family: Arial, sans-serif;
-  background-color: #f4f4f8;
-  color: #222;
+  background-color: var(--background);
+  color: var(--text);
   min-height: 100vh;
   padding: 30px 15px;
+  transition: background-color 0.3s, color 0.3s;
 }
 
-/* MAIN CONTAINER */
+/* CONTAINER */
 .container {
   max-width: 750px;
   margin: 40px auto;
-  background-color: #ffffff;
   padding: 30px;
+  background-color: var(--card);
   border-radius: 15px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.3s;
 }
 
 /* HEADER */
@@ -30,18 +59,36 @@ body {
   margin-bottom: 30px;
 }
 
-.header h1 {
-  color: #6c4ce3;
-  font-size: 32px;
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
   margin-bottom: 10px;
 }
 
+.header h1 {
+  color: var(--primary);
+  font-size: 32px;
+}
+
+/* THEME BUTTON */
+#theme-button {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--audio-background);
+  font-size: 20px;
+  cursor: pointer;
+}
+
 .header p {
-  color: #777;
+  color: var(--muted);
   font-size: 15px;
 }
 
-/* SEARCH FORM */
+/* SEARCH */
 .search-form {
   display: flex;
   gap: 10px;
@@ -52,14 +99,16 @@ body {
   flex: 1;
   min-width: 0;
   padding: 14px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border);
   border-radius: 8px;
+  background-color: var(--card);
+  color: var(--text);
   font-size: 16px;
   outline: none;
 }
 
 .search-form input:focus {
-  border-color: #6c4ce3;
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(108, 76, 227, 0.12);
 }
 
@@ -67,25 +116,25 @@ body {
   padding: 14px 22px;
   border: none;
   border-radius: 8px;
-  background-color: #6c4ce3;
+  background-color: var(--primary);
   color: white;
   font-size: 16px;
   cursor: pointer;
 }
 
 .search-form button:hover {
-  background-color: #5638c7;
+  background-color: var(--primary-hover);
 }
 
-/* STATUS AND ERROR MESSAGE */
+/* STATUS */
 #error-message {
   min-height: 24px;
   margin-bottom: 15px;
-  color: #d93025;
+  color: var(--error);
   font-size: 14px;
 }
 
-/* WORD SECTION */
+/* WORD */
 .word-section {
   margin-top: 20px;
 }
@@ -100,32 +149,32 @@ body {
 
 #word {
   font-size: 32px;
-  color: #222;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
 #phonetic {
   margin-top: 8px;
-  color: #777;
+  color: var(--muted);
   font-size: 16px;
 }
 
-/* AUDIO BUTTON */
+/* AUDIO */
 #audio-button {
   width: 48px;
   height: 48px;
   flex-shrink: 0;
   border: none;
   border-radius: 50%;
-  background-color: #eee9ff;
-  color: #6c4ce3;
+  background-color: var(--audio-background);
+  color: var(--primary);
   font-size: 22px;
   cursor: pointer;
   transition: 0.2s;
 }
 
 #audio-button:hover:not(:disabled) {
-  background-color: #6c4ce3;
+  background-color: var(--primary);
   color: white;
 }
 
@@ -135,14 +184,14 @@ body {
 }
 
 #audio-button.playing {
-  background-color: #6c4ce3;
+  background-color: var(--primary);
   color: white;
   transform: scale(1.08);
 }
 
 /* DEFINITIONS */
 #definitions h3 {
-  color: #6c4ce3;
+  color: var(--primary);
   font-size: 20px;
   margin: 25px 0 15px;
   text-transform: capitalize;
@@ -151,18 +200,18 @@ body {
 .meaning-title {
   font-weight: bold;
   margin-bottom: 10px;
-  color: #444;
+  color: var(--text);
 }
 
 .definition-text {
   line-height: 1.6;
   margin-bottom: 10px;
-  color: #333;
+  color: var(--text);
 }
 
 .example-text {
   margin: 8px 0 15px 15px;
-  color: #777;
+  color: var(--muted);
   font-style: italic;
   line-height: 1.5;
 }
@@ -170,11 +219,11 @@ body {
 /* ACCESSIBILITY */
 button:focus-visible,
 input:focus-visible {
-  outline: 3px solid #a994ff;
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
 
-/* MOBILE RESPONSIVENESS */
+/* MOBILE */
 @media (max-width: 500px) {
   .container {
     padding: 20px;
