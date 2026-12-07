@@ -1,4 +1,3 @@
-
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const errorMessage = document.getElementById("error-message");
@@ -9,7 +8,6 @@ const definitionsElement = document.getElementById("definitions");
 
 const audioButton = document.getElementById("audio-button");
 const themeButton = document.getElementById("theme-button");
-const fontSelect = document.getElementById("font-select");
 
 const emptyState = document.getElementById("empty-state");
 const wordResult = document.getElementById("word-result");
@@ -17,11 +15,22 @@ const wordResult = document.getElementById("word-result");
 const historyList = document.getElementById("history-list");
 const clearHistoryButton = document.getElementById("clear-history");
 
+const dailyDate = document.getElementById("daily-date");
+const dailyWord = document.getElementById("daily-word");
+const dailyPhonetic = document.getElementById("daily-phonetic");
+const dailyPart = document.getElementById("daily-part");
+const dailyMeaning = document.getElementById("daily-meaning");
+const dailyExample = document.getElementById("daily-example");
+const dailyAudioButton = document.getElementById("daily-audio-button");
+const dailySearchButton = document.getElementById("daily-search-button");
+
 const API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/";
 
-let audioSources = [];
 let currentAudio = null;
 let currentWord = "";
+let audioSources = [];
+
+let dailyWordData = null;
 
 const speechAvailable = "speechSynthesis" in window;
 
@@ -43,7 +52,10 @@ function applyTheme(theme) {
   );
 
   document.querySelector('meta[name="theme-color"]')
-    .setAttribute("content", isDark ? "#171522" : "#f7f5fc");
+    .setAttribute(
+      "content",
+      isDark ? "#171522" : "#f7f5fc"
+    );
 }
 
 const savedTheme = localStorage.getItem("dictionary-theme") || "light";
@@ -62,38 +74,107 @@ themeButton.addEventListener("click", function () {
 
 
 // ------------------------------
-// FONT SETTINGS
+// AUDIO FUNCTIONS
 // ------------------------------
 
-const fontFamilies = {
-  "serif": "Georgia, 'Times New Roman', serif",
-  "sans-serif": "Arial, Helvetica, sans-serif",
-  "monospace": "'Courier New', monospace"
-};
+function stopAudio() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
 
-function applyFont(font) {
-  const selectedFont = fontFamilies[font]
-    ? font
-    : "serif";
+  if (speechAvailable) {
+    window.speechSynthesis.cancel();
+  }
 
-  document.documentElement.style.setProperty(
-    "--app-font",
-    fontFamilies[selectedFont]
-  );
-
-  fontSelect.value = selectedFont;
+  audioButton.classList.remove("playing");
+  dailyAudioButton.classList.remove("playing");
 }
 
-const savedFont = localStorage.getItem("dictionary-font") || "serif";
+async function playWordAudio(word, sources, button) {
+  if (!word) return;
 
-applyFont(savedFont);
+  stopAudio();
 
-fontSelect.addEventListener("change", function () {
-  const selectedFont = fontSelect.value;
+  for (const source of sources) {
+    try {
+      const audio = new Audio(source);
 
-  applyFont(selectedFont);
+      currentAudio = audio;
 
-  localStorage.setItem("dictionary-font", selectedFont);
+      await audio.play();
+
+      button.classList.add("playing");
+
+      audio.onended = function () {
+        button.classList.remove("playing");
+        currentAudio = null;
+      };
+
+      audio.onerror = function () {
+        button.classList.remove("playing");
+      };
+
+      return;
+
+    } catch (error) {
+      currentAudio = null;
+    }
+  }
+
+  if (!speechAvailable) {
+    errorMessage.textContent =
+      "Pronunciation is not supported in this browser.";
+
+    return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(word);
+
+  utterance.lang = "en-US";
+  utterance.rate = 0.9;
+  utterance.pitch = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  const englishVoice = voices.find(function (voice) {
+    return voice.lang.startsWith("en");
+  });
+
+  if (englishVoice) {
+    utterance.voice = englishVoice;
+  }
+
+  utterance.onstart = function () {
+    button.classList.add("playing");
+  };
+
+  utterance.onend = function () {
+    button.classList.remove("playing");
+  };
+
+  utterance.onerror = function () {
+    button.classList.remove("playing");
+    errorMessage.textContent =
+      "Unable to play pronunciation.";
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+audioButton.addEventListener("click", function () {
+  playWordAudio(currentWord, audioSources, audioButton);
+});
+
+dailyAudioButton.addEventListener("click", function () {
+  if (!dailyWordData) return;
+
+  playWordAudio(
+    dailyWordData.word,
+    dailyWordData.audioSources,
+    dailyAudioButton
+  );
 });
 
 
@@ -107,6 +188,11 @@ try {
   searchHistory = JSON.parse(
     localStorage.getItem("dictionary-history")
   ) || [];
+
+  if (!Array.isArray(searchHistory)) {
+    searchHistory = [];
+  }
+
 } catch (error) {
   searchHistory = [];
 }
@@ -125,6 +211,7 @@ function renderHistory() {
     const emptyMessage = document.createElement("p");
 
     emptyMessage.className = "history-empty";
+
     emptyMessage.textContent =
       "Your searched words will appear here.";
 
@@ -142,7 +229,6 @@ function renderHistory() {
 
     historyButton.addEventListener("click", function () {
       searchInput.value = word;
-
       searchWord(word);
     });
 
@@ -152,16 +238,14 @@ function renderHistory() {
 
 function addToHistory(word) {
   searchHistory = searchHistory.filter(function (item) {
-    return item !== word;
+    return item.toLowerCase() !== word.toLowerCase();
   });
 
   searchHistory.unshift(word);
 
-  // Keep only the latest 8 words
   searchHistory = searchHistory.slice(0, 8);
 
   saveHistory();
-
   renderHistory();
 }
 
@@ -169,7 +253,6 @@ clearHistoryButton.addEventListener("click", function () {
   searchHistory = [];
 
   saveHistory();
-
   renderHistory();
 });
 
@@ -177,99 +260,195 @@ renderHistory();
 
 
 // ------------------------------
-// AUDIO FUNCTIONS
+// WORD OF THE DAY DATA
 // ------------------------------
 
-function stopAudio() {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
-    currentAudio = null;
+const dailyWords = [
+  {
+    word: "Ephemeral",
+    meaning: "Lasting for only a short period of time.",
+    part: "adjective",
+    example: "The beauty of the sunset was ephemeral."
+  },
+  {
+    word: "Serendipity",
+    meaning: "The occurrence of fortunate discoveries by chance.",
+    part: "noun",
+    example: "Finding that little bookstore was pure serendipity."
+  },
+  {
+    word: "Eloquent",
+    meaning: "Fluent, expressive, and persuasive in speaking or writing.",
+    part: "adjective",
+    example: "She gave an eloquent speech."
+  },
+  {
+    word: "Resilience",
+    meaning: "The ability to recover from difficulties.",
+    part: "noun",
+    example: "Her resilience helped her overcome every obstacle."
+  },
+  {
+    word: "Mellifluous",
+    meaning: "Sweet or pleasant to hear.",
+    part: "adjective",
+    example: "His mellifluous voice filled the room."
+  },
+  {
+    word: "Solitude",
+    meaning: "The state of being alone or away from others.",
+    part: "noun",
+    example: "She enjoyed the solitude of the countryside."
+  },
+  {
+    word: "Luminous",
+    meaning: "Giving off or reflecting light; shining.",
+    part: "adjective",
+    example: "The luminous moon lit up the night sky."
+  },
+  {
+    word: "Ineffable",
+    meaning: "Too great or beautiful to be expressed in words.",
+    part: "adjective",
+    example: "The view from the mountain was ineffable."
+  },
+  {
+    word: "Pristine",
+    meaning: "In its original condition; clean and untouched.",
+    part: "adjective",
+    example: "The beach remained pristine and peaceful."
+  },
+  {
+    word: "Amiable",
+    meaning: "Friendly, pleasant, and easy to like.",
+    part: "adjective",
+    example: "Our amiable host welcomed everyone warmly."
+  },
+  {
+    word: "Tranquility",
+    meaning: "A state of peace and calm.",
+    part: "noun",
+    example: "The garden offered a sense of tranquility."
+  },
+  {
+    word: "Vivacious",
+    meaning: "Attractively lively and animated.",
+    part: "adjective",
+    example: "Her vivacious personality brightened the gathering."
+  },
+  {
+    word: "Meticulous",
+    meaning: "Showing great attention to detail.",
+    part: "adjective",
+    example: "He was meticulous about his work."
+  },
+  {
+    word: "Wanderlust",
+    meaning: "A strong desire to travel and explore.",
+    part: "noun",
+    example: "Her wanderlust took her across the world."
   }
+];
 
-  if (speechAvailable) {
-    window.speechSynthesis.cancel();
-  }
+function getTodayIndex() {
+  const today = new Date();
 
-  audioButton.classList.remove("playing");
+  const startOfYear = Date.UTC(today.getUTCFullYear(), 0, 0);
+
+  const currentDay = Date.UTC(
+    today.getUTCFullYear(),
+    today.getUTCMonth(),
+    today.getUTCDate()
+  );
+
+  const dayNumber = Math.floor(
+    (currentDay - startOfYear) / 86400000
+  );
+
+  return (dayNumber - 1) % dailyWords.length;
 }
 
-function speakWithBrowser() {
-  if (!speechAvailable) {
-    errorMessage.textContent =
-      "Pronunciation is not supported in this browser.";
+function showDailyWord() {
+  const today = new Date();
 
-    return;
-  }
-
-  const utterance = new SpeechSynthesisUtterance(currentWord);
-
-  utterance.lang = "en-US";
-  utterance.rate = 0.9;
-  utterance.pitch = 1;
-
-  const voices = window.speechSynthesis.getVoices();
-
-  const englishVoice = voices.find(function (voice) {
-    return voice.lang.startsWith("en");
-  });
-
-  if (englishVoice) {
-    utterance.voice = englishVoice;
-  }
-
-  utterance.onstart = function () {
-    audioButton.classList.add("playing");
-  };
-
-  utterance.onend = function () {
-    audioButton.classList.remove("playing");
-  };
-
-  utterance.onerror = function () {
-    audioButton.classList.remove("playing");
-    errorMessage.textContent =
-      "Unable to play pronunciation.";
-  };
-
-  window.speechSynthesis.speak(utterance);
-}
-
-async function playPronunciation() {
-  if (!currentWord) return;
-
-  stopAudio();
-
-  for (const source of audioSources) {
-    try {
-      const audio = new Audio(source);
-
-      currentAudio = audio;
-
-      await audio.play();
-
-      audioButton.classList.add("playing");
-
-      audio.onended = function () {
-        audioButton.classList.remove("playing");
-        currentAudio = null;
-      };
-
-      audio.onerror = function () {
-        audioButton.classList.remove("playing");
-      };
-
-      return;
-
-    } catch (error) {
-      currentAudio = null;
+  dailyDate.textContent = today.toLocaleDateString(
+    "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric"
     }
-  }
+  );
 
-  speakWithBrowser();
+  const selectedWord = dailyWords[getTodayIndex()];
+
+  dailyWordData = {
+    ...selectedWord,
+    audioSources: [],
+    phonetic: ""
+  };
+
+  dailyWord.textContent = selectedWord.word;
+  dailyPhonetic.textContent = "Loading pronunciation...";
+  dailyPart.textContent = selectedWord.part;
+  dailyMeaning.textContent = selectedWord.meaning;
+  dailyExample.textContent = `"${selectedWord.example}"`;
+
+  dailyAudioButton.disabled = !speechAvailable;
+  dailyAudioButton.classList.remove("playing");
+
+  fetch(API_URL + encodeURIComponent(selectedWord.word))
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Could not load daily word details");
+      }
+
+      return response.json();
+    })
+    .then(function (data) {
+      const entry = data[0];
+
+      if (dailyWordData.word !== selectedWord.word) return;
+
+      dailyWordData.phonetic = entry.phonetic || "";
+
+      dailyWordData.audioSources = entry.phonetics
+        .filter(function (phonetic) {
+          return phonetic.audio &&
+            phonetic.audio.startsWith("https://");
+        })
+        .map(function (phonetic) {
+          return phonetic.audio;
+        });
+
+      dailyPhonetic.textContent =
+        entry.phonetic || "Pronunciation available";
+
+      if (
+        dailyWordData.audioSources.length > 0 ||
+        speechAvailable
+      ) {
+        dailyAudioButton.disabled = false;
+      }
+
+    })
+    .catch(function () {
+      dailyPhonetic.textContent =
+        "Pronunciation will use your browser voice.";
+
+      dailyAudioButton.disabled = !speechAvailable;
+    });
 }
 
-audioButton.addEventListener("click", playPronunciation);
+showDailyWord();
+
+dailySearchButton.addEventListener("click", function () {
+  if (!dailyWordData) return;
+
+  searchInput.value = dailyWordData.word;
+
+  searchWord(dailyWordData.word);
+});
 
 
 // ------------------------------
@@ -321,7 +500,7 @@ async function searchWord(word) {
     phoneticElement.textContent =
       wordData.phonetic || "";
 
-    // Collect pronunciation audio
+    // Collect audio URLs
     audioSources = [];
 
     wordData.phonetics.forEach(function (phonetic) {
@@ -373,7 +552,7 @@ async function searchWord(word) {
       definitionsElement.appendChild(meaningSection);
     });
 
-    // Save successfully searched word
+    // Save successful search
     addToHistory(wordData.word);
 
   } catch (error) {
@@ -390,7 +569,6 @@ async function searchWord(word) {
       "Word not found. Please check your spelling and try again.";
 
     audioSources = [];
-
     currentWord = "";
 
     audioButton.disabled = true;
@@ -399,7 +577,7 @@ async function searchWord(word) {
 
 
 // ------------------------------
-// SEARCH FORM EVENT
+// SEARCH FORM
 // ------------------------------
 
 searchForm.addEventListener("submit", function (event) {
