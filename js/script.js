@@ -10,12 +10,19 @@ const audioButton = document.getElementById("audio-button");
 const themeButton = document.getElementById("theme-button");
 const fontSelect = document.getElementById("font-select");
 
+const emptyState = document.getElementById("empty-state");
+const wordResult = document.getElementById("word-result");
+
+const historyList = document.getElementById("history-list");
+const clearHistoryButton = document.getElementById("clear-history");
+
 const API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/";
 
 let audioSources = [];
 let currentAudio = null;
 let currentWord = "";
-let speechAvailable = "speechSynthesis" in window;
+
+const speechAvailable = "speechSynthesis" in window;
 
 
 // ------------------------------
@@ -27,7 +34,7 @@ function applyTheme(theme) {
 
   document.body.classList.toggle("dark-mode", isDark);
 
-  themeButton.textContent = isDark ? "☀️" : "🌙";
+  themeButton.textContent = isDark ? "☀" : "☾";
 
   themeButton.setAttribute(
     "aria-label",
@@ -35,7 +42,7 @@ function applyTheme(theme) {
   );
 
   document.querySelector('meta[name="theme-color"]')
-    .setAttribute("content", isDark ? "#171522" : "#6c4ce3");
+    .setAttribute("content", isDark ? "#171522" : "#f7f5fc");
 }
 
 const savedTheme = localStorage.getItem("dictionary-theme") || "light";
@@ -58,15 +65,15 @@ themeButton.addEventListener("click", function () {
 // ------------------------------
 
 const fontFamilies = {
-  "sans-serif": "Arial, Helvetica, sans-serif",
   "serif": "Georgia, 'Times New Roman', serif",
+  "sans-serif": "Arial, Helvetica, sans-serif",
   "monospace": "'Courier New', monospace"
 };
 
 function applyFont(font) {
   const selectedFont = fontFamilies[font]
     ? font
-    : "sans-serif";
+    : "serif";
 
   document.documentElement.style.setProperty(
     "--app-font",
@@ -76,7 +83,7 @@ function applyFont(font) {
   fontSelect.value = selectedFont;
 }
 
-const savedFont = localStorage.getItem("dictionary-font") || "sans-serif";
+const savedFont = localStorage.getItem("dictionary-font") || "serif";
 
 applyFont(savedFont);
 
@@ -87,6 +94,85 @@ fontSelect.addEventListener("change", function () {
 
   localStorage.setItem("dictionary-font", selectedFont);
 });
+
+
+// ------------------------------
+// SEARCH HISTORY
+// ------------------------------
+
+let searchHistory = [];
+
+try {
+  searchHistory = JSON.parse(
+    localStorage.getItem("dictionary-history")
+  ) || [];
+} catch (error) {
+  searchHistory = [];
+}
+
+function saveHistory() {
+  localStorage.setItem(
+    "dictionary-history",
+    JSON.stringify(searchHistory)
+  );
+}
+
+function renderHistory() {
+  historyList.innerHTML = "";
+
+  if (searchHistory.length === 0) {
+    const emptyMessage = document.createElement("p");
+
+    emptyMessage.className = "history-empty";
+    emptyMessage.textContent =
+      "Your searched words will appear here.";
+
+    historyList.appendChild(emptyMessage);
+
+    return;
+  }
+
+  searchHistory.forEach(function (word) {
+    const historyButton = document.createElement("button");
+
+    historyButton.type = "button";
+    historyButton.className = "history-word";
+    historyButton.textContent = word;
+
+    historyButton.addEventListener("click", function () {
+      searchInput.value = word;
+
+      searchWord(word);
+    });
+
+    historyList.appendChild(historyButton);
+  });
+}
+
+function addToHistory(word) {
+  searchHistory = searchHistory.filter(function (item) {
+    return item !== word;
+  });
+
+  searchHistory.unshift(word);
+
+  // Keep only the latest 8 words
+  searchHistory = searchHistory.slice(0, 8);
+
+  saveHistory();
+
+  renderHistory();
+}
+
+clearHistoryButton.addEventListener("click", function () {
+  searchHistory = [];
+
+  saveHistory();
+
+  renderHistory();
+});
+
+renderHistory();
 
 
 // ------------------------------
@@ -141,7 +227,8 @@ function speakWithBrowser() {
 
   utterance.onerror = function () {
     audioButton.classList.remove("playing");
-    errorMessage.textContent = "Unable to play pronunciation.";
+    errorMessage.textContent =
+      "Unable to play pronunciation.";
   };
 
   window.speechSynthesis.speak(utterance);
@@ -185,31 +272,38 @@ audioButton.addEventListener("click", playPronunciation);
 
 
 // ------------------------------
-// SEARCH FUNCTION
+// DICTIONARY SEARCH
 // ------------------------------
 
-searchForm.addEventListener("submit", async function (event) {
-  event.preventDefault();
+async function searchWord(word) {
+  const searchTerm = word.trim().toLowerCase();
 
-  const searchWord = searchInput.value.trim().toLowerCase();
-
-  errorMessage.textContent = "";
-  definitionsElement.innerHTML = "";
-
-  stopAudio();
-
-  if (!searchWord) {
+  if (!searchTerm) {
     errorMessage.textContent = "Please enter a word.";
     return;
   }
 
-  wordElement.textContent = "Loading...";
-  phoneticElement.textContent = "";
+  errorMessage.textContent = "";
+
+  definitionsElement.innerHTML = "";
+
+  stopAudio();
+
+  audioSources = [];
+  currentWord = "";
 
   audioButton.disabled = true;
 
+  wordResult.hidden = false;
+  emptyState.hidden = true;
+
+  wordElement.textContent = "Searching...";
+  phoneticElement.textContent = "";
+
   try {
-    const response = await fetch(API_URL + encodeURIComponent(searchWord));
+    const response = await fetch(
+      API_URL + encodeURIComponent(searchTerm)
+    );
 
     if (!response.ok) {
       throw new Error("Word not found");
@@ -223,20 +317,25 @@ searchForm.addEventListener("submit", async function (event) {
 
     wordElement.textContent = wordData.word;
 
-    phoneticElement.textContent = wordData.phonetic || "";
+    phoneticElement.textContent =
+      wordData.phonetic || "";
 
-    // Collect pronunciation audio URLs
+    // Collect pronunciation audio
     audioSources = [];
 
     wordData.phonetics.forEach(function (phonetic) {
-      if (phonetic.audio && phonetic.audio.startsWith("https://")) {
+      if (
+        phonetic.audio &&
+        phonetic.audio.startsWith("https://")
+      ) {
         audioSources.push(phonetic.audio);
       }
     });
 
-    audioButton.disabled = audioSources.length === 0 && !speechAvailable;
+    audioButton.disabled =
+      audioSources.length === 0 && !speechAvailable;
 
-    // Display meanings and definitions
+    // Display meanings
     wordData.meanings.forEach(function (meaning) {
       const meaningSection = document.createElement("div");
 
@@ -273,10 +372,18 @@ searchForm.addEventListener("submit", async function (event) {
       definitionsElement.appendChild(meaningSection);
     });
 
+    // Save successfully searched word
+    addToHistory(wordData.word);
+
   } catch (error) {
     wordElement.textContent = "";
 
     phoneticElement.textContent = "";
+
+    definitionsElement.innerHTML = "";
+
+    wordResult.hidden = true;
+    emptyState.hidden = false;
 
     errorMessage.textContent =
       "Word not found. Please check your spelling and try again.";
@@ -284,5 +391,18 @@ searchForm.addEventListener("submit", async function (event) {
     audioSources = [];
 
     currentWord = "";
+
+    audioButton.disabled = true;
   }
+}
+
+
+// ------------------------------
+// SEARCH FORM EVENT
+// ------------------------------
+
+searchForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  searchWord(searchInput.value);
 });
