@@ -76,6 +76,44 @@
     <p id="error-message" role="status" aria-live="polite"></p>
 
 
+    <!-- DICTIONARY RESULT: NOW DIRECTLY BELOW SEARCH -->
+    <section class="word-section" id="word-section" aria-live="polite">
+
+      <div class="empty-state" id="empty-state">
+        <span class="empty-icon">✳</span>
+        <h2>A world of words awaits.</h2>
+        <p>Search for a word to discover its meaning.</p>
+      </div>
+
+      <div id="word-result" hidden>
+
+        <div class="word-header">
+
+          <div>
+            <p class="result-label">YOUR WORD</p>
+            <h2 id="word"></h2>
+            <p id="phonetic"></p>
+          </div>
+
+          <button
+            id="audio-button"
+            class="audio-button"
+            type="button"
+            aria-label="Play pronunciation"
+            disabled
+          >
+            ▶
+          </button>
+
+        </div>
+
+        <div id="definitions"></div>
+
+      </div>
+
+    </section>
+
+
     <!-- SEARCH HISTORY -->
     <section class="history-section">
 
@@ -136,47 +174,13 @@
           <p id="daily-example" class="daily-example"></p>
         </div>
 
-        <button id="daily-search-button" class="daily-search-button" type="button">
+        <button
+          id="daily-search-button"
+          class="daily-search-button"
+          type="button"
+        >
           Explore this word <span>↗</span>
         </button>
-
-      </div>
-
-    </section>
-
-
-    <!-- SEARCH RESULT -->
-    <section class="word-section" aria-live="polite">
-
-      <div class="empty-state" id="empty-state">
-        <span class="empty-icon">✳</span>
-        <h2>A world of words awaits.</h2>
-        <p>Search for a word to discover its meaning.</p>
-      </div>
-
-      <div id="word-result" hidden>
-
-        <div class="word-header">
-
-          <div>
-            <p class="result-label">YOUR WORD</p>
-            <h2 id="word"></h2>
-            <p id="phonetic"></p>
-          </div>
-
-          <button
-            id="audio-button"
-            class="audio-button"
-            type="button"
-            aria-label="Play pronunciation"
-            disabled
-          >
-            ▶
-          </button>
-
-        </div>
-
-        <div id="definitions"></div>
 
       </div>
 

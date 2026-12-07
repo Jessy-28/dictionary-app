@@ -11,6 +11,7 @@ const themeButton = document.getElementById("theme-button");
 
 const emptyState = document.getElementById("empty-state");
 const wordResult = document.getElementById("word-result");
+const wordSection = document.getElementById("word-section");
 
 const historyList = document.getElementById("history-list");
 const clearHistoryButton = document.getElementById("clear-history");
@@ -31,6 +32,7 @@ let currentWord = "";
 let audioSources = [];
 
 let dailyWordData = null;
+let searchRequestNumber = 0;
 
 const speechAvailable = "speechSynthesis" in window;
 
@@ -156,6 +158,7 @@ async function playWordAudio(word, sources, button) {
 
   utterance.onerror = function () {
     button.classList.remove("playing");
+
     errorMessage.textContent =
       "Unable to play pronunciation.";
   };
@@ -229,6 +232,7 @@ function renderHistory() {
 
     historyButton.addEventListener("click", function () {
       searchInput.value = word;
+
       searchWord(word);
     });
 
@@ -260,7 +264,7 @@ renderHistory();
 
 
 // ------------------------------
-// WORD OF THE DAY DATA
+// WORD OF THE DAY
 // ------------------------------
 
 const dailyWords = [
@@ -353,7 +357,11 @@ const dailyWords = [
 function getTodayIndex() {
   const today = new Date();
 
-  const startOfYear = Date.UTC(today.getUTCFullYear(), 0, 0);
+  const startOfYear = Date.UTC(
+    today.getUTCFullYear(),
+    0,
+    0
+  );
 
   const currentDay = Date.UTC(
     today.getUTCFullYear(),
@@ -389,12 +397,17 @@ function showDailyWord() {
   };
 
   dailyWord.textContent = selectedWord.word;
+
   dailyPhonetic.textContent = "Loading pronunciation...";
+
   dailyPart.textContent = selectedWord.part;
+
   dailyMeaning.textContent = selectedWord.meaning;
+
   dailyExample.textContent = `"${selectedWord.example}"`;
 
   dailyAudioButton.disabled = !speechAvailable;
+
   dailyAudioButton.classList.remove("playing");
 
   fetch(API_URL + encodeURIComponent(selectedWord.word))
@@ -424,12 +437,9 @@ function showDailyWord() {
       dailyPhonetic.textContent =
         entry.phonetic || "Pronunciation available";
 
-      if (
-        dailyWordData.audioSources.length > 0 ||
-        speechAvailable
-      ) {
-        dailyAudioButton.disabled = false;
-      }
+      dailyAudioButton.disabled =
+        dailyWordData.audioSources.length === 0 &&
+        !speechAvailable;
 
     })
     .catch(function () {
@@ -463,6 +473,9 @@ async function searchWord(word) {
     return;
   }
 
+  // Identify this request so older requests cannot overwrite newer ones.
+  const thisRequest = ++searchRequestNumber;
+
   errorMessage.textContent = "";
 
   definitionsElement.innerHTML = "";
@@ -491,6 +504,8 @@ async function searchWord(word) {
 
     const data = await response.json();
 
+    if (thisRequest !== searchRequestNumber) return;
+
     const wordData = data[0];
 
     currentWord = wordData.word;
@@ -500,7 +515,7 @@ async function searchWord(word) {
     phoneticElement.textContent =
       wordData.phonetic || "";
 
-    // Collect audio URLs
+    // Collect pronunciation audio
     audioSources = [];
 
     wordData.phonetics.forEach(function (phonetic) {
@@ -515,7 +530,7 @@ async function searchWord(word) {
     audioButton.disabled =
       audioSources.length === 0 && !speechAvailable;
 
-    // Display meanings
+    // Display definitions
     wordData.meanings.forEach(function (meaning) {
       const meaningSection = document.createElement("div");
 
@@ -552,10 +567,18 @@ async function searchWord(word) {
       definitionsElement.appendChild(meaningSection);
     });
 
-    // Save successful search
+    // Save only successful searches
     addToHistory(wordData.word);
 
+    // Bring the result into view when needed
+    wordSection.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
   } catch (error) {
+    if (thisRequest !== searchRequestNumber) return;
+
     wordElement.textContent = "";
 
     phoneticElement.textContent = "";
