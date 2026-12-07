@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Dictionary Web App</title>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header class="header">
+      <h1>Dictionary</h1>
+      <p>Find the meaning of any English word</p>
+    </header>
+
+    <form id="search-form" class="search-form">
+
+      <input
+        type="text"
+        id="search-input"
+        placeholder="Enter a word..."
+        aria-label="Enter a word to search"
+        autocomplete="off"
+      >
+
+      <button type="submit" id="search-button">
+        Search
+      </button>
+
+    </form>
+
+    <p
+      id="error-message"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+    <section class="word-section">
+
+      <div class="word-header">
+
+        <div>
+          <h2 id="word"></h2>
+          <p id="phonetic"></p>
+        </div>
+
+        <button
+          id="audio-button"
+          type="button"
+          aria-label="Play pronunciation"
+          disabled
+        >
+          ▶
+        </button>
+
+      </div>
+
+      <div id="definitions"></div>
+
+    </section>
+
+  </main>
+
+  <script src="js/script.js"></script>
+
+</body>
+</html>
