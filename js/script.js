@@ -1,3 +1,4 @@
+
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const errorMessage = document.getElementById("error-message");
