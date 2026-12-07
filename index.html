@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#6c4ce3">
+  <meta name="theme-color" content="#f7f5fc">
 
-  <title>Dictionary Web App</title>
+  <title>Dictionary | Discover Words</title>
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,67 +15,145 @@
 
   <main class="container">
 
+    <!-- Header -->
     <header class="header">
+
       <div class="header-top">
-        <h1>Dictionary</h1>
-
-        <button id="theme-button" type="button" aria-label="Switch to dark mode">
-          🌙
-        </button>
-      </div>
-
-      <p>Find the meaning of any English word</p>
-    </header>
-
-    <form id="search-form" class="search-form">
-      <input
-        type="text"
-        id="search-input"
-        placeholder="Enter a word..."
-        aria-label="Enter a word to search"
-        autocomplete="off"
-      >
-
-      <button type="submit" id="search-button">
-        Search
-      </button>
-    </form>
-
-    <div class="font-control">
-      <label for="font-select">Font style</label>
-
-      <select id="font-select">
-        <option value="sans-serif">Sans-serif</option>
-        <option value="serif">Serif</option>
-        <option value="monospace">Monospace</option>
-      </select>
-    </div>
-
-    <p id="error-message" role="status" aria-live="polite"></p>
-
-    <section class="word-section">
-
-      <div class="word-header">
-
-        <div>
-          <h2 id="word"></h2>
-          <p id="phonetic"></p>
+        <div class="brand">
+          <span class="brand-icon">D.</span>
+          <span class="brand-name">Dictionary</span>
         </div>
 
         <button
-          id="audio-button"
+          id="theme-button"
+          class="theme-button"
           type="button"
-          aria-label="Play pronunciation"
-          disabled
+          aria-label="Switch to dark mode"
         >
-          ▶
+          ☾
         </button>
+      </div>
+
+      <div class="hero">
+        <p class="eyebrow">THE ART OF LANGUAGE</p>
+
+        <h1>Find the right <span>words.</span></h1>
+
+        <p class="subtitle">
+          Explore meanings, discover new words, and expand your vocabulary.
+        </p>
+      </div>
+
+    </header>
+
+
+    <!-- Search -->
+    <section class="search-section">
+
+      <form id="search-form" class="search-form">
+
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search for a word..."
+          aria-label="Enter a word to search"
+          autocomplete="off"
+        >
+
+        <button type="submit" id="search-button">
+          Search
+        </button>
+
+      </form>
+
+      <div class="settings-row">
+
+        <div class="font-control">
+          <label for="font-select">Typography</label>
+
+          <select id="font-select">
+            <option value="serif">Serif</option>
+            <option value="sans-serif">Sans-serif</option>
+            <option value="monospace">Monospace</option>
+          </select>
+        </div>
+
+        <p class="hint">Press Enter to search</p>
 
       </div>
 
-      <div id="definitions"></div>
+    </section>
+
+
+    <!-- Error message -->
+    <p id="error-message" role="status" aria-live="polite"></p>
+
+
+    <!-- Dictionary result -->
+    <section class="word-section" aria-live="polite">
+
+      <div class="empty-state" id="empty-state">
+        <span class="empty-icon">✳</span>
+        <h2>A world of words awaits.</h2>
+        <p>Search for a word to discover its meaning.</p>
+      </div>
+
+      <div id="word-result" hidden>
+
+        <div class="word-header">
+
+          <div>
+            <p class="result-label">YOUR WORD</p>
+            <h2 id="word"></h2>
+            <p id="phonetic"></p>
+          </div>
+
+          <button
+            id="audio-button"
+            class="audio-button"
+            type="button"
+            aria-label="Play pronunciation"
+            disabled
+          >
+            ▶
+          </button>
+
+        </div>
+
+        <div id="definitions"></div>
+
+      </div>
 
     </section>
+
+
+    <!-- Search history -->
+    <section class="history-section">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR WORD JOURNAL</p>
+          <h2>Recently explored</h2>
+        </div>
+
+        <button id="clear-history" class="clear-button" type="button">
+          Clear history
+        </button>
+      </div>
+
+      <div id="history-list" class="history-list">
+        <p class="history-empty">Your searched words will appear here.</p>
+      </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Made with curiosity <span>✦</span> One word at a time.</p>
+    </footer>
 
   </main>
 
