@@ -971,3 +971,43 @@ searchForm.addEventListener("submit", function (event) {
 
   searchWord(searchInput.value);
 });
+
+
+// ------------------------------
+// PROGRESSIVE WEB APP (PWA)
+// ------------------------------
+
+let deferredInstallPrompt = null;
+const installButton = document.getElementById("install-button");
+
+// Browsers only show this prompt when the app meets their install criteria.
+window.addEventListener("beforeinstallprompt", function (event) {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.hidden = false;
+});
+
+installButton.addEventListener("click", async function () {
+  if (!deferredInstallPrompt) return;
+
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+});
+
+window.addEventListener("appinstalled", function () {
+  installButton.hidden = true;
+  deferredInstallPrompt = null;
+});
+
+// Service workers require HTTPS or localhost.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(function (error) {
+        console.warn("Service worker registration failed:", error);
+      });
+  });
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300">
+<defs><linearGradient id="q" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9a4f3"/><stop offset="1" stop-color="#8066c9"/></linearGradient></defs>
+<ellipse cx="210" cy="260" rx="126" ry="13" fill="#8066c9" opacity=".12"/>
+<rect x="102" y="35" width="216" height="218" rx="22" fill="#fff" stroke="#e9e4f1" stroke-width="3"/>
+<rect x="126" y="60" width="168" height="30" rx="9" fill="#f1edf9"/>
+<path d="M143 75h83" stroke="#8066c9" stroke-width="7" stroke-linecap="round"/>
+<g fill="#f7f5fc" stroke="#d8ccef" stroke-width="2"><rect x="126" y="108" width="168" height="29" rx="8"/><rect x="126" y="148" width="168" height="29" rx="8"/><rect x="126" y="188" width="168" height="29" rx="8"/></g>
+<circle cx="145" cy="122" r="7" fill="#8066c9"/><circle cx="145" cy="162" r="7" fill="#8066c9"/><circle cx="145" cy="202" r="7" fill="#8066c9"/>
+<path d="M168 122h92M168 162h70M168 202h105" stroke="#b9a4f3" stroke-width="6" stroke-linecap="round"/>
+<path d="M315 42l8 18 18 8-18 8-8 18-8-18-18-8 18-8z" fill="url(#q)"/>
+</svg>

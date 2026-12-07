@@ -1,85 +1,88 @@
 # Dictionary Web App
 
-A responsive English Dictionary Web App built with HTML, CSS and JavaScript. Search for English words, explore their meanings, listen to pronunciations, save favourite words and test your vocabulary with an interactive quiz.
+A responsive English dictionary and vocabulary-learning app built with HTML, CSS and vanilla JavaScript. Look up English words, read definitions and examples, listen to pronunciations, save favourites and practise with a vocabulary quiz.
 
 ## Features
 
-- **Dictionary Search:** Look up English words using the Free Dictionary API.
-- **Definitions:** View meanings, phonetics, parts of speech and examples.
-- **Pronunciation:** Listen to available audio pronunciations, with browser speech synthesis as a fallback.
-- **Light and Dark Mode:** Switch themes.
-- **Search History:** Revisit recently searched words.
-- **Saved Words:** Bookmark favourite words and access them later.
-- **Word of the Day:** Discover a new vocabulary word.
-- **Vocabulary Quiz:** Answer multiple-choice questions and track your score.
-- **Responsive Design:** Use the app on desktop, tablet and mobile screens.
+- English word lookup using the Free Dictionary API
+- Definitions, parts of speech, phonetics and examples
+- Pronunciation audio with browser speech synthesis fallback
+- Light and dark themes
+- Search history and saved/favourite words
+- Word of the Day
+- Separate Vocabulary Quiz with 10 multiple-choice questions, feedback and score
+- Responsive layout
+- Progressive Web App (PWA) manifest, app icons and service worker
+- Install prompt in browsers that support it
 
-## Technologies Used
+## Technologies
 
 - HTML5
 - CSS3
-- JavaScript
-- Free Dictionary API
-- Browser Speech Synthesis API
+- JavaScript (no framework)
+- [Free Dictionary API](https://dictionaryapi.dev/)
+- Web Speech API
 - Local Storage
+- PWA: Web App Manifest and Service Worker
 
-## API
-
-This project uses the Free Dictionary API:
-
-https://dictionaryapi.dev/
-
-Example endpoint:
-
-`https://api.dictionaryapi.dev/api/v2/entries/en/hello`
-
-## Project Structure
+## Project structure
 
 ```text
 dictionary-app/
 ├── index.html
+├── README.md
+├── manifest.json
+├── service-worker.js
 ├── css/
 │   └── style.css
 ├── js/
 │   └── script.js
-├── assets/
-│   └── images/
-└── README.md
+└── assets/
+    └── images/
+        ├── logo.png
+        ├── icon-192.png
+        ├── icon-512.png
+        ├── empty-state.svg
+        └── quiz.svg
 ```
 
-## How to Run Locally
+## Run locally
 
 1. Download or clone this repository.
-2. Open the project folder in Visual Studio Code.
-3. Open `index.html` in your browser, or use the VS Code Live Server extension.
-4. Make sure you have an internet connection for dictionary lookups.
+2. Open the folder in Visual Studio Code.
+3. Run it using the Live Server extension, or another local HTTP server.
+4. Search requires an internet connection because word data comes from the Dictionary API.
 
-## How to Use
+Opening the HTML file directly with `file://` may prevent service-worker registration. Use localhost for PWA testing.
 
-1. Search for an English word.
-2. Read its definitions and examples.
-3. Listen to its pronunciation.
-4. Save words you want to remember.
-5. Review your search history and Word of the Day.
-6. Open the Vocabulary Quiz to test your knowledge.
+## Deploy to Netlify
 
-## Data Storage
+1. Push the project to a GitHub repository, or upload the project folder to Netlify.
+2. In Netlify, set the publish directory to `.` (the project root).
+3. Leave the build command and base directory empty.
+4. Deploy the site.
+5. Confirm that `index.html`, `manifest.json`, `service-worker.js`, `css/`, `js/` and `assets/` are published at the site root.
 
-The app uses browser Local Storage to remember information such as saved words, search history and theme preferences.
+Netlify provides HTTPS, which is required for service workers on a deployed site.
 
-This data is stored in the user's browser, not in a shared online database.
+## Install as a PWA
 
-## Future Improvements
+1. Deploy the app over HTTPS.
+2. Open the deployed website in a supported browser.
+3. Use the browser's Install App / Add to Home Screen option. Where supported, the app also displays an Install App button.
+4. The app shell can load from cache after a first successful visit. Dictionary lookups still require an internet connection.
 
-- Installable Progressive Web App (PWA).
-- More quiz categories and difficulty levels.
-- User accounts and cloud-synchronised vocabulary.
-- More language dictionaries.
+## Data and privacy
+
+Theme preference, search history and saved words are stored in the browser's Local Storage. They are not synchronised between devices or stored in a project database. Dictionary lookups are sent to the Free Dictionary API.
+
+## Notes
+
+- `assets/images/logo.png` is used in the app header.
+- `icon-192.png` and `icon-512.png` are used by the PWA manifest.
+- `empty-state.svg` and `quiz.svg` are decorative illustrations.
+- The app does not require a build step or environment variables.
 
 ## Author
 
-Created as a personal portfolio project to practise front-end web development.
-
-## License
-
-This project is available for learning and personal portfolio use. Add a license such as MIT if you want to explicitly allow others to reuse and modify your code.
+Created as a front-end development portfolio project.

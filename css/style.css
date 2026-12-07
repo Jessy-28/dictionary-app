@@ -1138,3 +1138,80 @@ button {
   .quiz-panel { padding: 22px 16px; }
   .subpage-header .back-button { margin-bottom: 30px; }
 }
+
+
+/* BRAND AND OPTIONAL ILLUSTRATIONS */
+.brand-logo {
+  display: block;
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(58, 42, 91, 0.12);
+}
+
+.empty-state-image,
+.quiz-illustration {
+  display: block;
+  width: min(180px, 65%);
+  height: auto;
+  margin: 0 auto 12px;
+}
+
+.empty-icon {
+  display: none;
+}
+
+/* PWA INSTALL BUTTON */
+.header-top {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.install-button {
+  margin-left: auto;
+  padding: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary);
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.install-button:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.install-button[hidden] {
+  display: none;
+}
+
+/* ACCESSIBILITY */
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(128, 102, 201, 0.35);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  body {
+    padding: 18px 10px;
+  }
+
+  .container {
+    padding: 25px 18px;
+    border-radius: 16px;
+  }
+
+  .header-top {
+    align-items: center;
+  }
+
+  .install-button {
+    order: 3;
+    margin-left: 0;
+  }
+}
