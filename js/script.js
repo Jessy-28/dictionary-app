@@ -601,6 +601,223 @@ dailySearchButton.addEventListener("click", function () {
 
 
 // ------------------------------
+// APP VIEWS / SIMPLE NAVIGATION
+// ------------------------------
+
+const appViews = document.querySelectorAll(".app-view");
+
+function showView(viewId) {
+  appViews.forEach(function (view) {
+    view.hidden = view.id !== viewId;
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-view]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    showView(button.dataset.view);
+  });
+});
+
+
+// ------------------------------
+// VOCABULARY QUIZ
+// ------------------------------
+
+const quizStartPanel = document.getElementById("quiz-start");
+const quizQuestionPanel = document.getElementById("quiz-question-panel");
+const quizResultPanel = document.getElementById("quiz-result-panel");
+const startQuizButton = document.getElementById("start-quiz-button");
+const nextQuestionButton = document.getElementById("next-question-button");
+const playAgainButton = document.getElementById("play-again-button");
+const quizWordElement = document.getElementById("quiz-word");
+const quizOptionsElement = document.getElementById("quiz-options");
+const quizFeedback = document.getElementById("quiz-feedback");
+const quizProgressLabel = document.getElementById("quiz-progress-label");
+const quizScoreLabel = document.getElementById("quiz-score-label");
+const quizProgressBar = document.getElementById("quiz-progress-bar");
+const quizFinalScore = document.getElementById("quiz-final-score");
+const quizResultTitle = document.getElementById("quiz-result-title");
+const quizResultMessage = document.getElementById("quiz-result-message");
+
+const quizBank = [
+  { word: "Ephemeral", meaning: "Lasting for only a short period of time." },
+  { word: "Serendipity", meaning: "The occurrence of fortunate discoveries by chance." },
+  { word: "Eloquent", meaning: "Fluent, expressive, and persuasive in speaking or writing." },
+  { word: "Resilience", meaning: "The ability to recover from difficulties." },
+  { word: "Mellifluous", meaning: "Sweet or pleasant to hear." },
+  { word: "Solitude", meaning: "The state of being alone or away from others." },
+  { word: "Luminous", meaning: "Giving off or reflecting light; shining." },
+  { word: "Ineffable", meaning: "Too great or beautiful to be expressed in words." },
+  { word: "Pristine", meaning: "In its original condition; clean and untouched." },
+  { word: "Amiable", meaning: "Friendly, pleasant, and easy to like." },
+  { word: "Tranquility", meaning: "A state of peace and calm." },
+  { word: "Vivacious", meaning: "Attractively lively and animated." },
+  { word: "Meticulous", meaning: "Showing great attention to detail." },
+  { word: "Wanderlust", meaning: "A strong desire to travel and explore." }
+];
+
+let quizQuestions = [];
+let quizQuestionIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function shuffleArray(items) {
+  const shuffled = items.slice();
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+}
+
+function prepareQuiz() {
+  const savedQuizWords = favoriteWords
+    .map(function (savedWord) {
+      return quizBank.find(function (item) {
+        return item.word.toLowerCase() === savedWord.toLowerCase();
+      });
+    })
+    .filter(Boolean);
+
+  const savedNames = savedQuizWords.map(function (item) {
+    return item.word.toLowerCase();
+  });
+
+  const remainingWords = quizBank.filter(function (item) {
+    return !savedNames.includes(item.word.toLowerCase());
+  });
+
+  // Prioritise saved words that are included in the built-in quiz collection.
+  const orderedPool = shuffleArray(savedQuizWords).concat(shuffleArray(remainingWords));
+  quizQuestions = orderedPool.slice(0, 10).map(function (item) {
+    const wrongAnswers = shuffleArray(quizBank.filter(function (choice) {
+      return choice.word !== item.word;
+    })).slice(0, 3);
+
+    return {
+      word: item.word,
+      answer: item.meaning,
+      options: shuffleArray([item.meaning].concat(wrongAnswers.map(function (choice) {
+        return choice.meaning;
+      })))
+    };
+  });
+}
+
+function startQuiz() {
+  prepareQuiz();
+  quizQuestionIndex = 0;
+  quizScore = 0;
+  quizAnswered = false;
+
+  quizStartPanel.hidden = true;
+  quizResultPanel.hidden = true;
+  quizQuestionPanel.hidden = false;
+
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const question = quizQuestions[quizQuestionIndex];
+  quizAnswered = false;
+
+  quizProgressLabel.textContent =
+    "QUESTION " + (quizQuestionIndex + 1) + " OF " + quizQuestions.length;
+  quizScoreLabel.textContent = "Score: " + quizScore;
+  quizProgressBar.style.width =
+    ((quizQuestionIndex + 1) / quizQuestions.length * 100) + "%";
+
+  quizWordElement.textContent = question.word;
+  quizOptionsElement.innerHTML = "";
+  quizFeedback.textContent = "";
+  quizFeedback.className = "quiz-feedback";
+  nextQuestionButton.disabled = true;
+  nextQuestionButton.textContent =
+    quizQuestionIndex === quizQuestions.length - 1 ? "See Results →" : "Next Question →";
+
+  question.options.forEach(function (option, index) {
+    const optionButton = document.createElement("button");
+    optionButton.type = "button";
+    optionButton.className = "quiz-option";
+    optionButton.textContent = option;
+    optionButton.addEventListener("click", function () {
+      selectQuizAnswer(option, optionButton);
+    });
+    quizOptionsElement.appendChild(optionButton);
+  });
+}
+
+function selectQuizAnswer(selectedAnswer, selectedButton) {
+  if (quizAnswered) return;
+
+  quizAnswered = true;
+  const question = quizQuestions[quizQuestionIndex];
+  const isCorrect = selectedAnswer === question.answer;
+  const optionButtons = quizOptionsElement.querySelectorAll(".quiz-option");
+
+  optionButtons.forEach(function (button) {
+    button.disabled = true;
+    if (button.textContent === question.answer) {
+      button.classList.add("correct");
+    }
+  });
+
+  if (isCorrect) {
+    quizScore++;
+    selectedButton.classList.add("correct");
+    quizFeedback.textContent = "Correct! Nicely done.";
+    quizFeedback.classList.add("feedback-correct");
+  } else {
+    selectedButton.classList.add("incorrect");
+    quizFeedback.textContent = "Not quite. The correct meaning is highlighted above.";
+    quizFeedback.classList.add("feedback-incorrect");
+  }
+
+  quizScoreLabel.textContent = "Score: " + quizScore;
+  nextQuestionButton.disabled = false;
+}
+
+function showQuizResults() {
+  quizQuestionPanel.hidden = true;
+  quizResultPanel.hidden = false;
+  quizFinalScore.textContent = quizScore;
+
+  if (quizScore === 10) {
+    quizResultTitle.textContent = "Perfect score!";
+    quizResultMessage.textContent = "Amazing work. You know your vocabulary inside out.";
+  } else if (quizScore >= 7) {
+    quizResultTitle.textContent = "Well done!";
+    quizResultMessage.textContent = "Great work. Keep exploring new words.";
+  } else if (quizScore >= 4) {
+    quizResultTitle.textContent = "Good effort!";
+    quizResultMessage.textContent = "You're making progress. A little more practice will help.";
+  } else {
+    quizResultTitle.textContent = "Keep learning!";
+    quizResultMessage.textContent = "Every quiz is a chance to grow your vocabulary. Try again!";
+  }
+}
+
+function advanceQuiz() {
+  if (!quizAnswered) return;
+
+  if (quizQuestionIndex < quizQuestions.length - 1) {
+    quizQuestionIndex++;
+    renderQuizQuestion();
+  } else {
+    showQuizResults();
+  }
+}
+
+startQuizButton.addEventListener("click", startQuiz);
+playAgainButton.addEventListener("click", startQuiz);
+nextQuestionButton.addEventListener("click", advanceQuiz);
+
+
+// ------------------------------
 // DICTIONARY SEARCH
 // ------------------------------
 

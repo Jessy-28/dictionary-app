@@ -1,20 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f5fc">
-
   <title>Dictionary | Discover Words</title>
-
   <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-
   <main class="container">
-
+    <div id="dictionary-view" class="app-view">
     <!-- HEADER -->
     <header class="header">
 
@@ -128,6 +123,32 @@
     </section>
 
 
+      <section class="feature-section" aria-label="More features">
+        <p class="eyebrow">YOUR LEARNING SPACE</p>
+        <div class="feature-grid">
+          <button class="feature-card" type="button" data-view="vocabulary-view">
+            <span class="feature-icon">▤</span><span class="feature-title">My Vocabulary</span>
+            <span class="feature-description">History, saved words and daily discovery</span>
+          </button>
+          <button class="feature-card" type="button" data-view="quiz-view">
+            <span class="feature-icon">✦</span><span class="feature-title">Vocabulary Quiz</span>
+            <span class="feature-description">Test what you know and track your score</span>
+          </button>
+        </div>
+      </section>
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>Made with curiosity <span>✦</span> One word at a time.</p>
+    </footer>
+    </div>
+
+    <section id="vocabulary-view" class="app-view" hidden>
+      <div class="subpage-header">
+        <button class="back-button" type="button" data-view="dictionary-view">← Back to Dictionary</button>
+        <p class="eyebrow">YOUR PERSONAL WORD JOURNAL</p>
+        <h1>My <span>Vocabulary.</span></h1>
+        <p class="subtitle">Keep track of the words you discover and love.</p>
+      </div>
     <!-- SEARCH HISTORY -->
     <section class="history-section">
 
@@ -220,14 +241,40 @@
     </section>
 
 
-    <!-- FOOTER -->
-    <footer class="footer">
-      <p>Made with curiosity <span>✦</span> One word at a time.</p>
-    </footer>
+    </section>
 
+    <section id="quiz-view" class="app-view" hidden>
+      <div class="subpage-header">
+        <button class="back-button" type="button" data-view="dictionary-view">← Back to Dictionary</button>
+        <p class="eyebrow">A LITTLE BRAIN TRAINING</p>
+        <h1>Vocabulary <span>Quiz.</span></h1>
+        <p class="subtitle">Choose the correct meaning and build your word power.</p>
+      </div>
+      <div id="quiz-start" class="quiz-panel">
+        <div class="quiz-symbol">✦</div>
+        <h2>Ready to test your vocabulary?</h2>
+        <p>Answer 10 multiple-choice questions. Your saved words will be included whenever they are part of our quiz collection.</p>
+        <button id="start-quiz-button" class="primary-button" type="button">Start Quiz <span>→</span></button>
+      </div>
+      <div id="quiz-question-panel" class="quiz-panel" hidden>
+        <div class="quiz-progress-row"><span id="quiz-progress-label">QUESTION 1 OF 10</span><span id="quiz-score-label">Score: 0</span></div>
+        <div class="quiz-progress-track"><div id="quiz-progress-bar" class="quiz-progress-bar"></div></div>
+        <p class="quiz-prompt">What is the meaning of</p>
+        <h2 id="quiz-word" class="quiz-word"></h2>
+        <div id="quiz-options" class="quiz-options"></div>
+        <p id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></p>
+        <button id="next-question-button" class="primary-button" type="button" disabled>Next Question →</button>
+      </div>
+      <div id="quiz-result-panel" class="quiz-panel quiz-result" hidden>
+        <div class="quiz-symbol">★</div>
+        <p class="eyebrow">QUIZ COMPLETED</p>
+        <h2 id="quiz-result-title">Well done!</h2>
+        <p class="quiz-final-score"><span id="quiz-final-score">0</span><span> / 10</span></p>
+        <p id="quiz-result-message"></p>
+        <button id="play-again-button" class="primary-button" type="button">Play Again ↻</button>
+      </div>
+    </section>
   </main>
-
   <script src="js/script.js"></script>
-
 </body>
 </html>
