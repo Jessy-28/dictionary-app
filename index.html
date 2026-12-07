@@ -15,10 +15,11 @@
 
   <main class="container">
 
-    <!-- Header -->
+    <!-- HEADER -->
     <header class="header">
 
       <div class="header-top">
+
         <div class="brand">
           <span class="brand-icon">D.</span>
           <span class="brand-name">Dictionary</span>
@@ -32,6 +33,7 @@
         >
           ☾
         </button>
+
       </div>
 
       <div class="hero">
@@ -47,7 +49,7 @@
     </header>
 
 
-    <!-- Search -->
+    <!-- SEARCH -->
     <section class="search-section">
 
       <form id="search-form" class="search-form">
@@ -68,30 +70,82 @@
 
       </form>
 
-      <div class="settings-row">
+    </section>
 
-        <div class="font-control">
-          <label for="font-select">Typography</label>
 
-          <select id="font-select">
-            <option value="serif">Serif</option>
-            <option value="sans-serif">Sans-serif</option>
-            <option value="monospace">Monospace</option>
-          </select>
+    <p id="error-message" role="status" aria-live="polite"></p>
+
+
+    <!-- SEARCH HISTORY -->
+    <section class="history-section">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR WORD JOURNAL</p>
+          <h2>Recently explored</h2>
         </div>
 
-        <p class="hint">Press Enter to search</p>
+        <button id="clear-history" class="clear-button" type="button">
+          Clear
+        </button>
+      </div>
+
+      <div id="history-list" class="history-list">
+        <p class="history-empty">
+          Your searched words will appear here.
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- WORD OF THE DAY -->
+    <section class="daily-section">
+
+      <div class="daily-heading">
+        <p class="eyebrow">A LITTLE DAILY DISCOVERY</p>
+        <span class="daily-date" id="daily-date"></span>
+      </div>
+
+      <div class="daily-card">
+
+        <div class="daily-card-top">
+          <span class="daily-tag">✦ WORD OF THE DAY</span>
+
+          <button
+            id="daily-audio-button"
+            class="audio-button"
+            type="button"
+            aria-label="Play word of the day pronunciation"
+            disabled
+          >
+            ▶
+          </button>
+        </div>
+
+        <h2 id="daily-word">Discovering...</h2>
+
+        <p id="daily-phonetic" class="daily-phonetic"></p>
+
+        <p id="daily-part" class="daily-part"></p>
+
+        <p id="daily-meaning" class="daily-meaning"></p>
+
+        <div class="daily-example-box">
+          <p class="example-label">IN A SENTENCE</p>
+          <p id="daily-example" class="daily-example"></p>
+        </div>
+
+        <button id="daily-search-button" class="daily-search-button" type="button">
+          Explore this word <span>↗</span>
+        </button>
 
       </div>
 
     </section>
 
 
-    <!-- Error message -->
-    <p id="error-message" role="status" aria-live="polite"></p>
-
-
-    <!-- Dictionary result -->
+    <!-- SEARCH RESULT -->
     <section class="word-section" aria-live="polite">
 
       <div class="empty-state" id="empty-state">
@@ -129,28 +183,7 @@
     </section>
 
 
-    <!-- Search history -->
-    <section class="history-section">
-
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">YOUR WORD JOURNAL</p>
-          <h2>Recently explored</h2>
-        </div>
-
-        <button id="clear-history" class="clear-button" type="button">
-          Clear history
-        </button>
-      </div>
-
-      <div id="history-list" class="history-list">
-        <p class="history-empty">Your searched words will appear here.</p>
-      </div>
-
-    </section>
-
-
-    <!-- Footer -->
+    <!-- FOOTER -->
     <footer class="footer">
       <p>Made with curiosity <span>✦</span> One word at a time.</p>
     </footer>
