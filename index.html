@@ -76,7 +76,7 @@
     <p id="error-message" role="status" aria-live="polite"></p>
 
 
-    <!-- DICTIONARY RESULT: NOW DIRECTLY BELOW SEARCH -->
+    <!-- DICTIONARY RESULT -->
     <section class="word-section" id="word-section" aria-live="polite">
 
       <div class="empty-state" id="empty-state">
@@ -95,15 +95,29 @@
             <p id="phonetic"></p>
           </div>
 
-          <button
-            id="audio-button"
-            class="audio-button"
-            type="button"
-            aria-label="Play pronunciation"
-            disabled
-          >
-            ▶
-          </button>
+          <div class="word-actions">
+            <button
+              id="favorite-button"
+              class="favorite-button"
+              type="button"
+              aria-label="Save word to favourites"
+              aria-pressed="false"
+              title="Save to favourites"
+              disabled
+            >
+              ☆
+            </button>
+
+            <button
+              id="audio-button"
+              class="audio-button"
+              type="button"
+              aria-label="Play pronunciation"
+              disabled
+            >
+              ▶
+            </button>
+          </div>
 
         </div>
 
@@ -131,6 +145,25 @@
       <div id="history-list" class="history-list">
         <p class="history-empty">
           Your searched words will appear here.
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- SAVED WORDS / FAVOURITES -->
+    <section class="favorites-section">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">KEEP THE WORDS YOU LOVE</p>
+          <h2>Saved words <span id="favorites-count" class="favorites-count">0</span></h2>
+        </div>
+      </div>
+
+      <div id="favorites-list" class="favorites-list">
+        <p class="favorites-empty">
+          Your favourite words will appear here. Search for a word and tap the ☆ button to save it.
         </p>
       </div>
 

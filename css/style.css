@@ -719,3 +719,152 @@ button {
   }
 
 }
+
+
+/* ------------------------------
+   FAVOURITES / SAVED WORDS
+------------------------------ */
+
+.word-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.favorite-button {
+  width: 45px;
+  height: 45px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid var(--border);
+  border-radius: 50%;
+
+  background: var(--surface);
+  color: var(--primary);
+
+  font-family: Arial, sans-serif;
+  font-size: 27px;
+  line-height: 1;
+
+  transition: 0.2s ease;
+}
+
+.favorite-button:hover:not(:disabled),
+.favorite-button.is-saved {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.favorite-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.favorites-section {
+  margin-top: 35px;
+  padding: 22px 0 27px;
+  border-bottom: 1px solid var(--border);
+}
+
+.favorites-section .section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.favorites-count {
+  display: inline-grid;
+  place-items: center;
+
+  min-width: 25px;
+  height: 25px;
+  padding: 0 7px;
+
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--primary);
+
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.favorites-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.favorite-item {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: var(--background);
+
+  transition: 0.2s ease;
+}
+
+.favorite-item:hover {
+  border-color: var(--primary);
+  background: var(--surface);
+  transform: translateY(-2px);
+}
+
+.favorite-word-button,
+.remove-favorite-button {
+  border: none;
+  background: transparent;
+  color: var(--text);
+}
+
+.favorite-word-button {
+  padding: 9px 8px 9px 15px;
+  font-size: 14px;
+}
+
+.remove-favorite-button {
+  width: 31px;
+  height: 34px;
+  color: var(--muted);
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+}
+
+.remove-favorite-button:hover {
+  color: var(--error);
+}
+
+.favorites-empty {
+  max-width: 480px;
+  margin: 0;
+
+  color: var(--muted);
+
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+  .word-actions {
+    gap: 7px;
+  }
+
+  .favorite-button,
+  .audio-button {
+    width: 41px;
+    height: 41px;
+  }
+
+  .favorite-button {
+    font-size: 24px;
+  }
+}

@@ -7,6 +7,9 @@ const phoneticElement = document.getElementById("phonetic");
 const definitionsElement = document.getElementById("definitions");
 
 const audioButton = document.getElementById("audio-button");
+const favoriteButton = document.getElementById("favorite-button");
+const favoritesList = document.getElementById("favorites-list");
+const favoritesCount = document.getElementById("favorites-count");
 const themeButton = document.getElementById("theme-button");
 
 const emptyState = document.getElementById("empty-state");
@@ -264,6 +267,142 @@ renderHistory();
 
 
 // ------------------------------
+// FAVOURITES / SAVED WORDS
+// ------------------------------
+
+let favoriteWords = [];
+
+try {
+  favoriteWords = JSON.parse(
+    localStorage.getItem("dictionary-favorites")
+  ) || [];
+
+  if (!Array.isArray(favoriteWords)) {
+    favoriteWords = [];
+  }
+} catch (error) {
+  favoriteWords = [];
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(
+      "dictionary-favorites",
+      JSON.stringify(favoriteWords)
+    );
+  } catch (error) {
+    errorMessage.textContent =
+      "Your browser could not save favourites. Please check your storage settings.";
+  }
+}
+
+function updateFavoriteButton() {
+  if (!currentWord) {
+    favoriteButton.disabled = true;
+    favoriteButton.textContent = "☆";
+    favoriteButton.classList.remove("is-saved");
+    favoriteButton.setAttribute("aria-pressed", "false");
+    favoriteButton.setAttribute("aria-label", "Save word to favourites");
+    favoriteButton.title = "Save to favourites";
+    return;
+  }
+
+  const isSaved = favoriteWords.some(function (word) {
+    return word.toLowerCase() === currentWord.toLowerCase();
+  });
+
+  favoriteButton.disabled = false;
+  favoriteButton.textContent = isSaved ? "★" : "☆";
+  favoriteButton.classList.toggle("is-saved", isSaved);
+  favoriteButton.setAttribute("aria-pressed", String(isSaved));
+  favoriteButton.setAttribute(
+    "aria-label",
+    isSaved ? "Remove word from favourites" : "Save word to favourites"
+  );
+  favoriteButton.title = isSaved ? "Remove from favourites" : "Save to favourites";
+}
+
+function renderFavorites() {
+  favoritesList.innerHTML = "";
+  favoritesCount.textContent = favoriteWords.length;
+
+  if (favoriteWords.length === 0) {
+    const emptyMessage = document.createElement("p");
+
+    emptyMessage.className = "favorites-empty";
+    emptyMessage.textContent =
+      "Your favourite words will appear here. Search for a word and tap the ☆ button to save it.";
+
+    favoritesList.appendChild(emptyMessage);
+    updateFavoriteButton();
+    return;
+  }
+
+  favoriteWords.forEach(function (word) {
+    const item = document.createElement("div");
+    item.className = "favorite-item";
+
+    const wordButton = document.createElement("button");
+    wordButton.type = "button";
+    wordButton.className = "favorite-word-button";
+    wordButton.textContent = word;
+    wordButton.setAttribute("aria-label", "Search for " + word);
+
+    wordButton.addEventListener("click", function () {
+      searchInput.value = word;
+      searchWord(word);
+    });
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-favorite-button";
+    removeButton.textContent = "×";
+    removeButton.setAttribute("aria-label", "Remove " + word + " from saved words");
+    removeButton.title = "Remove saved word";
+
+    removeButton.addEventListener("click", function () {
+      favoriteWords = favoriteWords.filter(function (savedWord) {
+        return savedWord.toLowerCase() !== word.toLowerCase();
+      });
+
+      saveFavorites();
+      renderFavorites();
+    });
+
+    item.appendChild(wordButton);
+    item.appendChild(removeButton);
+    favoritesList.appendChild(item);
+  });
+
+  updateFavoriteButton();
+}
+
+function toggleFavorite() {
+  if (!currentWord) return;
+
+  const alreadySaved = favoriteWords.some(function (word) {
+    return word.toLowerCase() === currentWord.toLowerCase();
+  });
+
+  if (alreadySaved) {
+    favoriteWords = favoriteWords.filter(function (word) {
+      return word.toLowerCase() !== currentWord.toLowerCase();
+    });
+  } else {
+    favoriteWords.unshift(currentWord);
+  }
+
+  saveFavorites();
+  renderFavorites();
+  updateFavoriteButton();
+}
+
+favoriteButton.addEventListener("click", toggleFavorite);
+
+renderFavorites();
+
+
+// ------------------------------
 // WORD OF THE DAY
 // ------------------------------
 
@@ -486,6 +625,10 @@ async function searchWord(word) {
   currentWord = "";
 
   audioButton.disabled = true;
+  favoriteButton.disabled = true;
+  favoriteButton.textContent = "☆";
+  favoriteButton.classList.remove("is-saved");
+  favoriteButton.setAttribute("aria-pressed", "false");
 
   wordResult.hidden = false;
   emptyState.hidden = true;
@@ -509,6 +652,7 @@ async function searchWord(word) {
     const wordData = data[0];
 
     currentWord = wordData.word;
+    updateFavoriteButton();
 
     wordElement.textContent = wordData.word;
 
@@ -595,6 +739,8 @@ async function searchWord(word) {
     currentWord = "";
 
     audioButton.disabled = true;
+    favoriteButton.disabled = true;
+    updateFavoriteButton();
   }
 }
 
