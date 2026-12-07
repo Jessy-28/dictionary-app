@@ -1,5 +1,3 @@
-// 1. SELECT HTML ELEMENTS
-
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const errorMessage = document.getElementById("error-message");
@@ -7,22 +5,22 @@ const errorMessage = document.getElementById("error-message");
 const wordElement = document.getElementById("word");
 const phoneticElement = document.getElementById("phonetic");
 const definitionsElement = document.getElementById("definitions");
+
 const audioButton = document.getElementById("audio-button");
 const themeButton = document.getElementById("theme-button");
-
-
-// 2. DICTIONARY API
+const fontSelect = document.getElementById("font-select");
 
 const API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/";
 
 let audioSources = [];
 let currentAudio = null;
 let currentWord = "";
+let speechAvailable = "speechSynthesis" in window;
 
-const speechAvailable = "speechSynthesis" in window;
 
-
-// 3. DARK MODE / LIGHT MODE
+// ------------------------------
+// THEME SETTINGS
+// ------------------------------
 
 function applyTheme(theme) {
   const isDark = theme === "dark";
@@ -40,12 +38,10 @@ function applyTheme(theme) {
     .setAttribute("content", isDark ? "#171522" : "#6c4ce3");
 }
 
-// Load saved theme
 const savedTheme = localStorage.getItem("dictionary-theme") || "light";
 
 applyTheme(savedTheme);
 
-// Toggle theme
 themeButton.addEventListener("click", function () {
   const isDark = document.body.classList.contains("dark-mode");
 
@@ -57,7 +53,45 @@ themeButton.addEventListener("click", function () {
 });
 
 
-// 4. STOP AUDIO
+// ------------------------------
+// FONT SETTINGS
+// ------------------------------
+
+const fontFamilies = {
+  "sans-serif": "Arial, Helvetica, sans-serif",
+  "serif": "Georgia, 'Times New Roman', serif",
+  "monospace": "'Courier New', monospace"
+};
+
+function applyFont(font) {
+  const selectedFont = fontFamilies[font]
+    ? font
+    : "sans-serif";
+
+  document.documentElement.style.setProperty(
+    "--app-font",
+    fontFamilies[selectedFont]
+  );
+
+  fontSelect.value = selectedFont;
+}
+
+const savedFont = localStorage.getItem("dictionary-font") || "sans-serif";
+
+applyFont(savedFont);
+
+fontSelect.addEventListener("change", function () {
+  const selectedFont = fontSelect.value;
+
+  applyFont(selectedFont);
+
+  localStorage.setItem("dictionary-font", selectedFont);
+});
+
+
+// ------------------------------
+// AUDIO FUNCTIONS
+// ------------------------------
 
 function stopAudio() {
   if (currentAudio) {
@@ -73,147 +107,115 @@ function stopAudio() {
   audioButton.classList.remove("playing");
 }
 
-
-// 5. BROWSER PRONUNCIATION
-
 function speakWithBrowser() {
   if (!speechAvailable) {
     errorMessage.textContent =
-      "Pronunciation is unavailable in this browser.";
-    audioButton.classList.remove("playing");
+      "Pronunciation is not supported in this browser.";
+
     return;
   }
 
-  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(currentWord);
 
-  const speech = new SpeechSynthesisUtterance(currentWord);
-
-  speech.lang = "en-US";
-  speech.rate = 0.9;
-  speech.pitch = 1;
+  utterance.lang = "en-US";
+  utterance.rate = 0.9;
+  utterance.pitch = 1;
 
   const voices = window.speechSynthesis.getVoices();
 
-  const englishVoice = voices.find(voice =>
-    voice.lang.toLowerCase().startsWith("en")
-  );
+  const englishVoice = voices.find(function (voice) {
+    return voice.lang.startsWith("en");
+  });
 
   if (englishVoice) {
-    speech.voice = englishVoice;
+    utterance.voice = englishVoice;
   }
 
-  speech.onstart = function () {
+  utterance.onstart = function () {
     audioButton.classList.add("playing");
-    errorMessage.textContent = "Playing browser pronunciation...";
   };
 
-  speech.onend = function () {
+  utterance.onend = function () {
     audioButton.classList.remove("playing");
-    errorMessage.textContent = "";
   };
 
-  speech.onerror = function (event) {
+  utterance.onerror = function () {
     audioButton.classList.remove("playing");
-    errorMessage.textContent =
-      "Browser pronunciation failed: " + event.error;
+    errorMessage.textContent = "Unable to play pronunciation.";
   };
 
-  window.speechSynthesis.speak(speech);
+  window.speechSynthesis.speak(utterance);
 }
 
-
-// 6. PLAY PRONUNCIATION
-
 async function playPronunciation() {
-  if (!currentWord) {
-    return;
-  }
+  if (!currentWord) return;
 
   stopAudio();
 
-  for (const audioUrl of audioSources) {
-    const audio = new Audio(audioUrl);
-
-    currentAudio = audio;
-
-    audio.addEventListener("ended", function () {
-      audioButton.classList.remove("playing");
-      errorMessage.textContent = "";
-      currentAudio = null;
-    }, { once: true });
-
+  for (const source of audioSources) {
     try {
-      errorMessage.textContent = "Loading pronunciation...";
+      const audio = new Audio(source);
+
+      currentAudio = audio;
 
       await audio.play();
 
       audioButton.classList.add("playing");
-      errorMessage.textContent = "";
+
+      audio.onended = function () {
+        audioButton.classList.remove("playing");
+        currentAudio = null;
+      };
+
+      audio.onerror = function () {
+        audioButton.classList.remove("playing");
+      };
 
       return;
 
     } catch (error) {
-      console.warn("Dictionary audio failed:", error);
-
-      audio.pause();
       currentAudio = null;
     }
   }
 
-  if (speechAvailable) {
-    speakWithBrowser();
-  } else {
-    errorMessage.textContent =
-      "No playable pronunciation is available.";
-  }
+  speakWithBrowser();
 }
 
 audioButton.addEventListener("click", playPronunciation);
 
 
-// 7. SEARCH WORD
+// ------------------------------
+// SEARCH FUNCTION
+// ------------------------------
 
 searchForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  const searchedWord = searchInput.value.trim();
+  const searchWord = searchInput.value.trim().toLowerCase();
 
-  if (searchedWord === "") {
+  errorMessage.textContent = "";
+  definitionsElement.innerHTML = "";
+
+  stopAudio();
+
+  if (!searchWord) {
     errorMessage.textContent = "Please enter a word.";
     return;
   }
 
-  stopAudio();
-
-  errorMessage.textContent = "Searching...";
-
-  wordElement.textContent = "";
+  wordElement.textContent = "Loading...";
   phoneticElement.textContent = "";
-  definitionsElement.innerHTML = "";
-
-  audioSources = [];
-  currentWord = "";
 
   audioButton.disabled = true;
 
   try {
-    const response = await fetch(
-      API_URL + encodeURIComponent(searchedWord)
-    );
+    const response = await fetch(API_URL + encodeURIComponent(searchWord));
 
     if (!response.ok) {
-      if (response.status === 404) {
-        throw new Error("Word not found.");
-      }
-
-      throw new Error(
-        "Unable to connect to dictionary service."
-      );
+      throw new Error("Word not found");
     }
 
     const data = await response.json();
-
-    console.log("Dictionary data:", data);
 
     const wordData = data[0];
 
@@ -221,94 +223,66 @@ searchForm.addEventListener("submit", async function (event) {
 
     wordElement.textContent = wordData.word;
 
-    const phonetic =
-      wordData.phonetic ||
-      wordData.phonetics.find(item => item.text)?.text ||
-      "";
+    phoneticElement.textContent = wordData.phonetic || "";
 
-    phoneticElement.textContent = phonetic;
+    // Collect pronunciation audio URLs
+    audioSources = [];
 
-
-    // 8. GET AUDIO URLS
-
-    audioSources = wordData.phonetics
-      .map(item => item.audio)
-      .filter(audio => audio && audio.trim() !== "")
-      .map(audio => {
-        const secureURL = audio.startsWith("//")
-          ? "https:" + audio
-          : audio;
-
-        try {
-          const url = new URL(
-            secureURL,
-            "https://api.dictionaryapi.dev"
-          );
-
-          return url.protocol === "https:"
-            ? url.href
-            : null;
-
-        } catch {
-          return null;
-        }
-      })
-      .filter(Boolean);
-
-    audioSources = [...new Set(audioSources)];
-
-    console.log("Available audio:", audioSources);
-
-    audioButton.disabled =
-      audioSources.length === 0 && !speechAvailable;
-
-
-    // 9. DISPLAY DEFINITIONS
-
-    data.forEach(function (entry) {
-      entry.meanings.forEach(function (meaning) {
-        const heading = document.createElement("h3");
-
-        heading.textContent = meaning.partOfSpeech;
-
-        definitionsElement.appendChild(heading);
-
-        const meaningTitle = document.createElement("p");
-
-        meaningTitle.className = "meaning-title";
-        meaningTitle.textContent = "Meaning";
-
-        definitionsElement.appendChild(meaningTitle);
-
-        meaning.definitions.forEach(function (definition) {
-          const paragraph = document.createElement("p");
-
-          paragraph.className = "definition-text";
-          paragraph.textContent = "• " + definition.definition;
-
-          definitionsElement.appendChild(paragraph);
-
-          if (definition.example) {
-            const example = document.createElement("p");
-
-            example.className = "example-text";
-            example.textContent = '"' + definition.example + '"';
-
-            definitionsElement.appendChild(example);
-          }
-        });
-      });
+    wordData.phonetics.forEach(function (phonetic) {
+      if (phonetic.audio && phonetic.audio.startsWith("https://")) {
+        audioSources.push(phonetic.audio);
+      }
     });
 
-    errorMessage.textContent = "";
+    audioButton.disabled = audioSources.length === 0 && !speechAvailable;
+
+    // Display meanings and definitions
+    wordData.meanings.forEach(function (meaning) {
+      const meaningSection = document.createElement("div");
+
+      meaningSection.classList.add("meaning");
+
+      const partOfSpeech = document.createElement("h3");
+
+      partOfSpeech.textContent = meaning.partOfSpeech;
+
+      meaningSection.appendChild(partOfSpeech);
+
+      meaning.definitions.forEach(function (definition, index) {
+        const definitionElement = document.createElement("p");
+
+        definitionElement.classList.add("definition");
+
+        definitionElement.textContent =
+          `${index + 1}. ${definition.definition}`;
+
+        meaningSection.appendChild(definitionElement);
+
+        if (definition.example) {
+          const exampleElement = document.createElement("p");
+
+          exampleElement.classList.add("example");
+
+          exampleElement.textContent =
+            `"${definition.example}"`;
+
+          meaningSection.appendChild(exampleElement);
+        }
+      });
+
+      definitionsElement.appendChild(meaningSection);
+    });
 
   } catch (error) {
-    console.error("Dictionary error:", error);
+    wordElement.textContent = "";
 
-    errorMessage.textContent = error.message;
+    phoneticElement.textContent = "";
 
-    audioButton.disabled = true;
-    currentWord = "";
+    errorMessage.textContent =
+      "Word not found. Please check your spelling and try again.";
+
     audioSources = [];
+
+    currentWord = "";
   }
 });
